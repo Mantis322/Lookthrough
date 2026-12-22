@@ -10,6 +10,26 @@ Anyone can recompute the list of owners and compare it with the contract.
 
 ![The home page with the pane open: a Blend pool holding 500 opens into 300 for its lender and 200 for a depositor behind a vault](docs/images/pane.png)
 
+## In plain words
+
+**Bob owns 300 shares of a fund.** A fund pools many people's money and invests it. When it earns, it pays its owners. That payment is a dividend.
+
+**Bob lends his shares out.** He puts them into [Blend](https://www.blend.capital), a lending app on Stellar made by another team. People put what they
+own into a shared pool, borrowers pay interest to use it, and Bob earns part of that interest.
+
+**Now his name is gone.** Stellar's ledger, the public record of who holds what, no longer says "Bob: 300". It says "Blend pool: 300". On dividend day
+the money goes to the pool. The pool is a program that does not know the money is Bob's, so Bob gets nothing.
+
+It is like a letter that names the building but not the flat. Lookthrough finds out who lives there and delivers to the right door:
+
+1. The fund puts the whole dividend into our contract, a program on Stellar that holds the money and follows fixed rules.
+2. Lookthrough reads the pool's records and works out that 300 of its shares are Bob's.
+3. The fund publishes the list of owners. Anyone can redo the calculation and check it.
+4. Bob opens the site, connects his wallet and collects his money. His shares stay in the pool and keep earning.
+
+**Investors never deposit money into Lookthrough.** They buy shares from the fund and come here only to collect. The fund is the one that pays in, and
+after a deadline it can take back whatever nobody collected.
+
 ## Try it
 
 You need Node 22.12 or newer and internet access. No keys, wallet or configuration.
@@ -37,6 +57,20 @@ npm run build -w @lookthrough/core
 npm run dev
 ```
 
+## Contracts on testnet
+
+| Contract | Address | Whose |
+|---|---|---|
+| **Distributor** | [`CDUHK2MQ4AJ33KPKAOA4YCBAO74IVMZLNLKH5QGRMPUVNXCH64VLDIPU`](https://stellar.expert/explorer/testnet/contract/CDUHK2MQ4AJ33KPKAOA4YCBAO74IVMZLNLKH5QGRMPUVNXCH64VLDIPU) | Ours. Holds and pays every payout |
+| Vault in payout 1 | [`CC5QUI7GHRGNZVLEDAB5A7TOJVXVUQDW2YNQ62VAYA4DYQFG3EIA24AP`](https://stellar.expert/explorer/testnet/contract/CC5QUI7GHRGNZVLEDAB5A7TOJVXVUQDW2YNQ62VAYA4DYQFG3EIA24AP) | Ours. Lends to the pool below |
+| Blend pool in payout 1 | [`CCVTVGCDO6QPFSBSO4M47AV6GKY2ZUXYNLVVI7EZXTPWYPEERT2SE3CP`](https://stellar.expert/explorer/testnet/contract/CCVTVGCDO6QPFSBSO4M47AV6GKY2ZUXYNLVVI7EZXTPWYPEERT2SE3CP) | Blend's code, opened by our demo |
+| Fund token in payout 1 | [`CBMLMRPTDMJQXVMV4DQHZLE46QWLF5R5Z4LBS4P2RWH4PB4WV2JDHFAD`](https://stellar.expert/explorer/testnet/contract/CBMLMRPTDMJQXVMV4DQHZLE46QWLF5R5Z4LBS4P2RWH4PB4WV2JDHFAD) | Demo asset |
+| DUSD, paid out in payout 1 | [`CCUWKJN7RBHJC7FWQBXU5ZFTCOWC22YFSDSE5JGA37DCIW3L4UVGRQEG`](https://stellar.expert/explorer/testnet/contract/CCUWKJN7RBHJC7FWQBXU5ZFTCOWC22YFSDSE5JGA37DCIW3L4UVGRQEG) | Demo asset |
+| Blend pool factory | [`CDV6RX4CGPCOKGTBFS52V3LMWQGZN3LCQTXF5RVPOOCG4XVMHXQ4NTF6`](https://stellar.expert/explorer/testnet/contract/CDV6RX4CGPCOKGTBFS52V3LMWQGZN3LCQTXF5RVPOOCG4XVMHXQ4NTF6) | Blend's |
+
+The distributor was deployed in [`c5d49095…`](https://stellar.expert/explorer/testnet/tx/c5d49095402efe72d1ed1dbb83420a06a281d96da75d56453a804eb0ff713434). Every demo run opens its own pool, vault and
+tokens. The code hashes are in [`deployments/testnet.json`](deployments/testnet.json).
+
 ## Check it yourself
 
 This rebuilds payout 1 from ledger events and compares the result with the contract:
@@ -45,9 +79,8 @@ This rebuilds payout 1 from ledger events and compares the result with the contr
 npm run verify -- 1
 ```
 
-| On Stellar testnet | |
+| Payout 1, step by step | |
 |---|---|
-| Distributor contract | [`CDUHK2MQ…VLDIPU`](https://stellar.expert/explorer/testnet/contract/CDUHK2MQ4AJ33KPKAOA4YCBAO74IVMZLNLKH5QGRMPUVNXCH64VLDIPU) |
 | Payout 1 funded | [`bbfc7eba…`](https://stellar.expert/explorer/testnet/tx/bbfc7eba9435b11e78733b6665ddc9ad11736b5a61b7edd464ea0297786effee) |
 | List of owners published | [`69fbee4a…`](https://stellar.expert/explorer/testnet/tx/69fbee4a5fe591af8925b8586e5184d2bee7501ce6b3881e8a039ec414afbc76) |
 | Attestor's post-quantum signature verified by the contract | [`0691fe2d…`](https://stellar.expert/explorer/testnet/tx/0691fe2dac92139899fa34f8abddbbe86f27d8db5ba74d9a26f0ed7336b7d41f) |
@@ -97,7 +130,7 @@ equivalent on Stellar and did not find one.
 - **It runs on testnet only and is unaudited.** Do not use it with money that matters.
 - **The contract cannot tell whether a published list is right.** The review time, the attestor and anyone who recomputes it can. An issuer who is also
   the attestor adds no assurance. The contract does make sure that a payout never exceeds its deposit, that only listed owners are paid, and that
-  nothing returns to the issuer before the deadline.
+  once the record ledger has closed, nothing returns to the issuer before the deadline. Until then the issuer can cancel.
 - **A follow-up payout is the issuer's word.** The issuer supplies that list; it is not computed from the ledger. The issuer can also move a held share
   before the contract holding it claims it. If the payout has an attestor, they have to sign the follow-up too.
 - **It sees through Blend v2 pools and one reviewed vault build.** Shares in other lending markets, other vaults and classic liquidity pools are held.

@@ -7,14 +7,42 @@ export default function How() {
         that contract. Lookthrough works out who is behind it and lets each of them collect.
       </p>
 
+      <section aria-labelledby="basics">
+        <h2 id="basics">The basics</h2>
+        <dl className="facts">
+          <dt>Fund share</dt>
+          <dd>A part of a fund that many people pay into. When the fund earns, it pays its owners. That payment is a dividend.</dd>
+          <dt>Ledger</dt>
+          <dd>Stellar's public record of who holds what. Anyone can read it. A new page of it closes about every five seconds.</dd>
+          <dt>Lending pool</dt>
+          <dd>A shared pot. People put in what they own and borrowers pay interest to use it. Blend runs such pools on Stellar. It is made by another team, not by us.</dd>
+          <dt>Vault</dt>
+          <dd>A program that takes deposits and puts them to work for the depositors, for example in a lending pool.</dd>
+          <dt>Contract</dt>
+          <dd>A program on Stellar that holds money and follows fixed rules. Ours has no admin and cannot be changed.</dd>
+          <dt>Wallet</dt>
+          <dd>An app that holds your keys and signs for you. You need one to collect, but not to look.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="money">
+        <h2 id="money">Where the money goes</h2>
+        <p>
+          Investors never deposit money into Lookthrough. They buy shares from the fund, keep them or lend them, and come here only to collect.
+        </p>
+        <p>
+          The fund is the one that pays in. It deposits the dividend it wants to pay out, and after the deadline it can take back whatever nobody
+          collected.
+        </p>
+      </section>
+
       <section>
         <h2>The mechanism</h2>
         <ol className="steps">
           <li>
             <h3>The issuer funds the payout</h3>
             <p>
-              The money moves into the distributor contract and a record ledger is named. A ledger is Stellar's block, closed about every five seconds.
-              The record ledger is the moment whose holdings count.
+              The money moves into the distributor contract and a record ledger is named: the moment whose holdings count.
             </p>
           </li>
           <li>
@@ -45,8 +73,9 @@ export default function How() {
           can. If the issuer is also the attestor, the signature adds no independent assurance, so both identities are shown on every payout.
         </p>
         <p>
-          The contract does enforce this: it never pays out more than was deposited, never pays anyone who is not on the list, and never returns funds to
-          the issuer before the claim deadline. It has no admin and cannot be upgraded.
+          The contract does enforce this: it never pays out more than was deposited, never pays anyone who is not on the list, and once
+          the record ledger has closed, never returns funds to the issuer before the claim deadline. Until then the issuer can cancel. It has no admin and
+          cannot be upgraded.
         </p>
       </section>
 

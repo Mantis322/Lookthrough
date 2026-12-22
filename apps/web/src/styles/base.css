@@ -118,7 +118,7 @@ details summary { cursor: pointer; padding: 0.5rem 0; }
 caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
 .split table { margin-bottom: 1.5rem; }
 
-.steps.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2rem; }
+.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2rem; }
 .steps.columns > li { max-width: none; align-content: start; }
 .audiences { list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .audiences li { display: grid; grid-template-columns: 3fr 7fr 2fr; gap: 0.25rem 2rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line); max-width: none; }
@@ -150,7 +150,7 @@ header .menu-button { display: none; }
   .menu-open nav a { padding: 0.5rem 0; }
 }
 @media (max-width: 899px) {
-  .steps.columns, .sandbox, .summary { grid-template-columns: 1fr; }
+  .columns, .sandbox, .summary { grid-template-columns: 1fr; }
   .audiences li { grid-template-columns: 1fr; }
   .audiences a { justify-self: start; }
 }

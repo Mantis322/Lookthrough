@@ -52,12 +52,42 @@ export function Home() {
         <Hero />
       </section>
 
+      <section aria-labelledby="bob">
+        <h2 id="bob">Why Bob gets nothing today</h2>
+        <div className="columns">
+          <div>
+            <h3>Bob lends his fund shares</h3>
+            <p>
+              Bob owns 300 shares of a fund, and the fund pays its owners a dividend when it earns. To earn interest too, he puts his shares into Blend,
+              a lending app on Stellar where people pool what they own and borrowers pay to use it.
+            </p>
+          </div>
+          <div>
+            <h3>His name disappears</h3>
+            <p>
+              The ledger, Stellar's public record of who holds what, no longer says Bob. It says Blend pool. On dividend day the money goes to the pool,
+              a program that does not know it is Bob's.
+            </p>
+          </div>
+          <div>
+            <h3>Lookthrough finds him</h3>
+            <p>
+              It is like a letter that names the building but not the flat. Lookthrough works out who lives there and delivers to the right door. Bob's
+              shares stay in the pool and keep earning.
+            </p>
+          </div>
+        </div>
+        <p>
+          <a href="#/how">New to funds, pools and vaults? Start with the basics</a>
+        </p>
+      </section>
+
       <section aria-labelledby="works">
         <h2 id="works">From funding to payment</h2>
         <ol className="steps columns">
           <li>
             <h3>Record</h3>
-            <p>The issuer funds the payout and names a record ledger, the moment whose holdings count. A ledger is Stellar's block.</p>
+            <p>The issuer funds the payout and names a record ledger, the moment whose holdings count.</p>
           </li>
           <li>
             <h3>Look through</h3>

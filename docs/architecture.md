@@ -143,7 +143,7 @@ Static React + Vite, hash routing, no backend. Routes: `/` overview, `/distribut
 ## Trust model (state it plainly in the README)
 
 - The issuer publishes the root. The contract cannot tell whether the root is right; the review window, the attestor and public recomputation can.
-- Funds can never exceed what was deposited, go to anyone without a leaf, or return to the issuer before the deadline.
+- Funds can never exceed what was deposited, go to anyone without a leaf, or, once the record ledger has closed, return to the issuer before the deadline.
 - The issuer can move a held leaf to a child distribution before the holding contract claims it, and then publishes who gets that amount.
   The attestor, if there is one, must sign the child too.
 - An issuer that is also the attestor gives no independent assurance. The UI shows both identities.
