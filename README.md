@@ -2,6 +2,8 @@
   <img src="./assets/readme/hero.svg" width="100%" alt="Lookthrough: dividends that reach the owners, not the pool. The ledger shows Alice with 500 and a Blend pool with 500. Behind the pool are Bob with 300 and, through a vault, Carol with 200.">
 </p>
 
+**[Open the live site](https://lookthrough-xi.vercel.app)** or [watch a payout happen in the sandbox](https://lookthrough-xi.vercel.app/#/sandbox). It runs on Stellar testnet and needs no wallet.
+
 When fund shares sit in a lending pool or a vault, the Stellar ledger lists the contract as the holder. A dividend paid "to holders" goes to that
 contract, and the people who own the shares get nothing.
 
@@ -49,8 +51,8 @@ positions and pays a 1,000 dollar dividend. Every step is a real testnet transac
 | Carol | 200 in a vault that lends to the same pool | 0 | 200 |
 | The Blend pool | holds Bob's and Carol's 500 | 500, stuck | 0 |
 
-To do the same in the browser, start the web app and open **Sandbox**. When the run ends you can carry on as the issuer, Alice, Bob or Carol, with no
-wallet installed.
+To do the same in the browser, open the [sandbox](https://lookthrough-xi.vercel.app/#/sandbox). When the run ends you can carry on as the issuer, Alice, Bob or Carol, with no
+wallet installed. To run the web app on your own machine:
 
 ```
 npm run build -w @lookthrough/core

@@ -9,4 +9,5 @@ skills-lock.json
 *.tsbuildinfo
 .lookthrough/
 lookthrough-attestor-key*.json
+lookthrough-test-account*.txt
 test_snapshots/

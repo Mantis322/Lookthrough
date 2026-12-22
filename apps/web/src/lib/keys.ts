@@ -39,9 +39,23 @@ export function readSecretKey(text: string): AttestorKey {
   return { publicKey: hex(file.publicKey, PUBLIC_KEY_BYTES), secretKey: hex(file.secretKey, SECRET_KEY_BYTES) };
 }
 
-export function download(name: string, text: string): void {
+export function testAccountFile(address: string, secret: string) {
+  return {
+    name: `lookthrough-test-account-${address.slice(0, 4)}.txt`,
+    text: `Lookthrough test account (Stellar testnet)
+
+Address: ${address}
+Secret key: ${secret}
+
+To use it again, import the secret key into a Stellar wallet such as Varial and switch the wallet to testnet.
+Anyone with this key controls the account. Never send real money to it.
+`,
+  };
+}
+
+export function download(name: string, text: string, type = "application/json"): void {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  link.href = URL.createObjectURL(new Blob([text], { type }));
   link.download = name;
   link.click();
   URL.revokeObjectURL(link.href);

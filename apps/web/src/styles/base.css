@@ -176,6 +176,9 @@ p + section { margin-top: 3rem; }
 a:not([class]):hover, .theme:hover { color: var(--action); }
 .button:hover:not(:disabled) { background: color-mix(in srgb, var(--action) 85%, var(--ink)); }
 .button-quiet:hover:not(:disabled) { background: var(--surface); border-color: var(--muted); }
+.copy svg { width: 16px; height: 16px; margin-right: 0.25rem; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.key-row > .copy { margin-left: 0; }
 .copy:hover { color: var(--ink); border-color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   a, .button, .button-quiet, .theme, .copy { transition: color 120ms ease-in-out, background-color 120ms ease-in-out, border-color 120ms ease-in-out; }

@@ -49,12 +49,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     if (secret) useSecret(secret).catch(() => sessionStorage.removeItem(STORE));
   }, []);
 
-  async function attempt(label: string, work: () => Promise<void>) {
+  async function attempt(label: string, work: () => Promise<void>, keepOpen = false) {
     setError("");
     setBusy(label);
     try {
       await work();
-      dialog.current?.close();
+      if (!keepOpen) dialog.current?.close();
     } catch (e) {
       const { describeError } = await import("../lib/errors");
       setError(describeError(asError(e)));
@@ -79,10 +79,28 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
     });
 
+  // stays open so the visitor sees "Save key" before closing
   const createThrowaway = () =>
-    attempt("Creating the account and asking Friendbot to fund it", async () => {
-      await useSecret(await (await import("./throwaway")).createThrowaway());
-    });
+    attempt(
+      "Creating the account and asking Friendbot to fund it",
+      async () => {
+        await useSecret(await (await import("./throwaway")).createThrowaway());
+      },
+      true,
+    );
+
+  const saveKey = (address: string) =>
+    attempt(
+      "Saving the key",
+      async () => {
+        const [{ download, testAccountFile }, { throwawaySigner }] = await Promise.all([import("../lib/keys"), import("./throwaway")]);
+        const secret = sessionStorage.getItem(STORE);
+        if (!secret || throwawaySigner(secret).address !== address) throw new Error("The key is no longer in this tab. Nothing was saved.");
+        const file = testAccountFile(address, secret);
+        download(file.name, file.text, "text/plain");
+      },
+      true,
+    );
 
   async function disconnect() {
     sessionStorage.removeItem(STORE);
@@ -108,10 +126,25 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         <h2 id="account-title">{account ? "Your account" : "Connect"}</h2>
         {account ? (
           <>
-            <p>
-              {account.throwaway ? "Throwaway testnet account. Its secret stays in this tab and is gone when you close it. " : "Wallet account. "}
-              <Address value={account.signer.address} keep={8} />
-            </p>
+            {account.throwaway ? (
+              <>
+                <p>Throwaway testnet account. Its secret stays in this tab and is gone when you close it or disconnect. Save the key to keep the account.</p>
+                <p className="key-row">
+                  <Address value={account.signer.address} keep={8} />
+                  {/* focused on mount: the button that created the account is gone by then */}
+                  <button type="button" className="copy" autoFocus onClick={() => void saveKey(account.signer.address)}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" />
+                    </svg>
+                    Save key
+                  </button>
+                </p>
+              </>
+            ) : (
+              <p>
+                Wallet account. <Address value={account.signer.address} keep={8} />
+              </p>
+            )}
             <div className="actions">
               <button type="button" className="button" onClick={() => void attempt("Disconnecting", disconnect)}>
                 Disconnect
@@ -133,7 +166,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
             </div>
             <p className="quiet">
               The throwaway account is made in your browser and funded by Friendbot, the testnet faucet. It is for testnet only, its secret is kept only
-              in this tab, and it disappears when you close it.
+              in this tab, and it disappears when you close it unless you save its key.
             </p>
             <button type="button" className="button-quiet" onClick={() => dialog.current?.close()}>
               Cancel
