@@ -1,0 +1,1 @@
+Evidence files for Lookthrough payouts, one `<id>.json` per distribution, saved automatically from Stellar testnet because RPC keeps events for only about 7 days. To check a payout, download its file and run `npm run verify -- <id> --evidence <file>` on the main branch.
