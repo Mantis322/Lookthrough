@@ -22,7 +22,7 @@ async function archived(d: Distribution): Promise<Evidence | undefined> {
   return evidence.asset === d.asset && evidence.recordLedger === d.recordLedger ? evidence : undefined;
 }
 
-// written by .github/workflows/evidence.yml
+// written by scripts/archive-evidence.sh
 const BRANCH = "https://raw.githubusercontent.com/Mantis322/Lookthrough/evidence";
 const MAX_BYTES = 5_000_000;
 

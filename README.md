@@ -115,7 +115,7 @@ npm run verify -- 1
 Testnet servers forget events after about 7 days. From then on the command uses the [evidence file](deployments/evidence) saved in this repository and
 says so. That file still shows that the list follows from the events, but it can no longer be compared with live balances.
 
-A [scheduled job](.github/workflows/evidence.yml) saves the evidence of new payouts to the `evidence` branch every six hours, so owners can still collect
+A [script](scripts/archive-evidence.sh) run by cron saves the evidence of new payouts to the `evidence` branch every six hours, so owners can still collect
 in the site after the events are gone. The site uses such a file only if it reproduces exactly what the contract holds.
 
 ## How it works
