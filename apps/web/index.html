@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lookthrough: dividends that reach the owners, not the pool</title>
+    <meta name="description" content="Pay dividends on Stellar through Blend pools and vaults to the people who own the position. Anyone can recompute the result." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Lookthrough" />
+    <meta property="og:description" content="Dividends that reach the owners, not the pool. A testnet product for Stellar." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // before first paint, so a chosen theme never flashes
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

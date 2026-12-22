@@ -1,0 +1,24 @@
+{
+  "name": "lookthrough",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @lookthrough/core && npm run build --workspaces --if-present",
+    "typecheck": "npm run build -w @lookthrough/core && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "demo": "npm run build -w @lookthrough/core && npm run build -w @lookthrough/cli && node packages/cli/dist/index.js demo",
+    "verify": "npm run build -w @lookthrough/core && npm run build -w @lookthrough/cli && node packages/cli/dist/index.js verify",
+    "test:live": "npm run test:live -w @lookthrough/core",
+    "deploy": "stellar contract build && npm run build -w @lookthrough/core && node scripts/deploy.mjs && npm run build -w @lookthrough/core",
+    "dev": "npm run build -w @lookthrough/core && npm run dev -w @lookthrough/web",
+    "build:web": "npm run build -w @lookthrough/core && npm run build -w @lookthrough/web"
+  }
+}

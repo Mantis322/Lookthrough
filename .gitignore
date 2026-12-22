@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+.env*
+!.env.example
+*.local
+.claude/
+skills-lock.json
+*.tsbuildinfo
+.lookthrough/
+lookthrough-attestor-key*.json
+test_snapshots/

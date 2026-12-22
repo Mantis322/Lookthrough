@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">Lookthrough: dividends that reach the owners, not the pool</title>
+  <desc id="desc">The ledger shows Alice with 500 and a Blend pool with 500. Behind the pool are Bob with 300 and a vault with 200, and the vault belongs to Carol.</desc>
+  <rect width="1200" height="420" rx="16" fill="#10231f"/>
+
+  <g id="title-block" fill="#e8f1ee">
+    <text x="56" y="150" font-size="68" font-weight="700" letter-spacing="-1">Lookthrough</text>
+    <text x="56" y="208" font-size="29">Dividends that reach the owners,</text>
+    <text x="56" y="246" font-size="29">not the pool</text>
+    <text x="56" y="330" font-size="20" fill="#a3bab4">Fund payouts on Stellar that see through</text>
+    <text x="56" y="358" font-size="20" fill="#a3bab4">Blend pools and vaults</text>
+  </g>
+
+  <g id="payout" fill="#e8f1ee" font-size="22">
+    <g fill="#a3bab4" font-size="20">
+      <text x="590" y="66">The ledger shows</text>
+      <text x="800" y="66">Behind the pool</text>
+      <text x="990" y="66">Behind the vault</text>
+    </g>
+    <path d="M590 82H1144" stroke="#2c4a43" stroke-width="2"/>
+
+    <rect x="660" y="230" width="140" height="130" fill="#5f82ea" opacity=".16"/>
+    <rect x="870" y="310" width="120" height="50" fill="#c07c1c" opacity=".2"/>
+
+    <rect x="590" y="96" width="70" height="130" rx="3" fill="#17a07d"/>
+    <rect x="590" y="230" width="70" height="130" rx="3" fill="#5f82ea"/>
+    <rect x="800" y="230" width="70" height="76" rx="3" fill="#17a07d"/>
+    <rect x="800" y="310" width="70" height="50" rx="3" fill="#c07c1c"/>
+    <rect x="990" y="310" width="70" height="50" rx="3" fill="#17a07d"/>
+
+    <text x="674" y="156">Alice</text><text x="674" y="184" font-weight="700">500</text>
+    <text x="674" y="290">Blend pool</text><text x="674" y="318" font-weight="700">500</text>
+    <text x="884" y="264">Bob</text><text x="884" y="292" font-weight="700">300</text>
+    <text x="884" y="331">Vault</text><text x="884" y="356" font-weight="700">200</text>
+    <text x="1074" y="331">Carol</text><text x="1074" y="356" font-weight="700">200</text>
+  </g>
+</svg>

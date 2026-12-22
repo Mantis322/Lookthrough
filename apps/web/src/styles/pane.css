@@ -1,0 +1,58 @@
+.pane { margin: 0; }
+.pane-totals { display: flex; flex-wrap: wrap; gap: 0.25rem 2.5rem; margin-bottom: 1rem; }
+.pane-totals p { margin: 0; color: var(--muted); }
+.pane-totals strong { display: block; color: var(--ink); font-stretch: 120%; font-weight: 620; font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.15; }
+.pane-heads { display: grid; font-size: 0.9rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); margin-bottom: 0.75rem; }
+.pane-heads span { padding-bottom: 0.5rem; }
+.pane-chart { position: relative; }
+.pane-column { position: absolute; top: 0; bottom: 0; }
+.band { position: absolute; background: color-mix(in srgb, var(--mark) 14%, transparent); }
+.bar { position: absolute; left: 0; width: 40%; border-radius: 2px; background: var(--wallet); }
+.kind-blend-pool { --mark: var(--lending); }
+.kind-vault { --mark: var(--vault); }
+.kind-wallet, .kind-group { --mark: var(--wallet); }
+.bar.kind-blend-pool { background: var(--lending); }
+.bar.kind-vault { background: var(--vault); }
+.bar.kind-group { opacity: 0.55; }
+.bar.lit { outline: 2px solid var(--ink); outline-offset: -2px; }
+.bar.kind-held, .row.kind-held::before { background: repeating-linear-gradient(45deg, var(--held) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--held); }
+.label { position: absolute; left: calc(40% + 0.5rem); right: 0.5rem; height: 56px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; font: inherit; font-size: 0.9rem; line-height: 1.25; text-align: left; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; }
+.label span, .label strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the only depth on the site */
+.glass { position: absolute; top: -0.5rem; bottom: -0.5rem; min-width: 14px; z-index: 2; cursor: ew-resize; touch-action: none; background: color-mix(in srgb, var(--surface) 52%, transparent); backdrop-filter: blur(9px); border-left: 2px solid var(--ink); box-shadow: -10px 0 26px -14px rgb(0 0 0 / 0.5), inset 14px 0 22px -18px rgb(255 255 255 / 0.9); }
+.glass p { margin: 0; padding: 0.75rem 1.25rem; color: var(--muted); font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; }
+.grip { position: absolute; left: -9px; top: calc(50% - 26px); width: 16px; height: 52px; border-radius: 6px; background: var(--ink); }
+.grip::after { content: ""; position: absolute; inset: 14px 5px; border-inline: 2px solid var(--paper); }
+
+.pane-list { display: none; list-style: none; padding: 0; margin: 0; }
+.pane-list ul { list-style: none; padding: 0 0 0 1rem; margin: 0.25rem 0 0 0.5rem; border-left: 1px solid var(--line); }
+.pane-list li + li { margin-top: 0.25rem; }
+.row { display: flex; gap: 0.5rem; align-items: center; padding: 0.5rem 0; }
+.row::before { content: ""; flex: none; width: 12px; height: 28px; border-radius: 2px; background: var(--mark, var(--wallet)); }
+.row span { flex: 1; min-width: 0; }
+.covered { margin: 0 0 0 1.5rem; font-size: 0.9rem; color: var(--muted); }
+
+.pane-controls { display: grid; grid-template-columns: calc(100% / var(--columns)) 1fr; align-items: center; }
+.pane-top { margin-bottom: 1rem; }
+.pane-top .pane-totals { margin-bottom: 0.75rem; }
+.pane-hero { display: grid; grid-template-columns: 7fr 5fr; gap: 1rem 2rem; align-items: end; }
+.pane-hero h1 { margin-bottom: 0.75rem; font-size: clamp(2rem, 3.6vw, 2.75rem); }
+.pane-hero p { margin-bottom: 0.5rem; }
+.pane-hero .actions { margin: 0.5rem 0; }
+.pane-hero .pane-totals { gap: 0.25rem 2rem; }
+.pane-hero .pane-totals strong { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.pane-hero details summary { padding: 0; }
+.pane-hero .pane-controls { grid-template-columns: max-content 1fr; gap: 1rem; }
+@media (max-width: 899px) { .pane-hero { grid-template-columns: 1fr; } }
+.pane-controls input { grid-area: 1 / 2; width: 100%; min-width: 0; accent-color: var(--action); min-height: 32px; margin: 0; }
+.pane-controls button { grid-area: 1 / 1; justify-self: start; white-space: nowrap; }
+.pane-detail { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; min-height: 3rem; margin-top: 0.75rem; font-size: 0.95rem; }
+.pane-table summary { cursor: pointer; padding: 0.5rem 0; }
+
+@media (max-width: 699px) {
+  .pane-wide, .pane-detail { display: none; }
+  .pane-list { display: block; margin-bottom: 1rem; }
+  .pane-controls, .pane-hero .pane-controls { grid-template-columns: 1fr; gap: 0.75rem; }
+  .pane-controls input, .pane-controls button { grid-area: auto; }
+}
