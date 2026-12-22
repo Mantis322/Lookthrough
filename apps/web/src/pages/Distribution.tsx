@@ -4,7 +4,8 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { useEffect, useState } from "react";
 import { ErrorNotice } from "../components/Action";
 import { Downloads } from "../components/Downloads";
-import { Address, explorer, Loading, TxLink } from "../components/bits";
+import { Address, explorer, Loading, TxLink, useCopy } from "../components/bits";
+import { FundedBy } from "../components/FundedBy";
 import { FeaturedTransactions } from "../components/FeaturedTransactions";
 import { FollowUp } from "../components/FollowUp";
 import { LeafState } from "../components/LeafState";
@@ -67,6 +68,8 @@ export default function DistributionPage({ id }: { id: bigint }) {
   const amounts = found && amountsOf(found);
   const names = knownNames();
   const leafOf = (holder: string) => found?.leaves.find((l) => l.holder === holder);
+  // published, and money an owner can still collect
+  const shareable = Boolean(data.snapshot) && !data.cancelled && data.paid < data.total && status !== "Expired" && status !== "Reclaimed";
 
   return (
     <>
@@ -89,12 +92,15 @@ export default function DistributionPage({ id }: { id: bigint }) {
           <a href={`#/attest?id=${id}`}>Attest this payout</a>
         </p>
       )}
-      {status === "Open" && !paidInFull(status, data) && (
-        <p>
-          <a className="button" href="#/collect">
-            Collect your share
-          </a>
-        </p>
+      {shareable && (
+        <div className="actions">
+          {status === "Open" && (
+            <a className="button" href={`#/collect?payout=${id}`}>
+              Collect your share
+            </a>
+          )}
+          {!data.parent && <OwnerLink id={id} />}
+        </div>
       )}
 
         </div>
@@ -102,6 +108,10 @@ export default function DistributionPage({ id }: { id: bigint }) {
           <dt>Issuer</dt>
           <dd>
             <Address value={data.issuer} />
+          </dd>
+          <dt>Paid by the fund?</dt>
+          <dd>
+            <FundedBy d={data} />
           </dd>
           <dt>Fund token</dt>
           <dd>
@@ -160,7 +170,7 @@ export default function DistributionPage({ id }: { id: bigint }) {
         <section aria-labelledby="verify">
           <h2 id="verify">Check it yourself</h2>
           <Recompute distribution={data} onFile={setFiled} />
-          {found && data.snapshot && <Downloads id={id} computed={found} />}
+          {found && data.snapshot && <Downloads id={id} computed={found} currency={money} spent={spent.data} />}
         </section>
       )}
 
@@ -225,6 +235,16 @@ export default function DistributionPage({ id }: { id: bigint }) {
         {events.data && events.data.length > 0 && <Transactions events={events.data} money={money} />}
       </section>
     </>
+  );
+}
+
+/** The link names the payout only, never an owner. */
+function OwnerLink({ id }: { id: bigint }) {
+  const { copied, copy } = useCopy();
+  return (
+    <button type="button" className="button-quiet" onClick={() => copy(`${location.origin}${location.pathname}#/collect?payout=${id}`)}>
+      {copied ? "Copied" : "Copy link for owners"}
+    </button>
   );
 }
 

@@ -27,6 +27,7 @@ import {
   type Recomputed,
 } from "@lookthrough/core";
 import { Keypair, rpc } from "@stellar/stellar-sdk";
+import { archive } from "./archive.js";
 
 const USAGE = `lookthrough (Stellar testnet)
 
@@ -36,9 +37,11 @@ const USAGE = `lookthrough (Stellar testnet)
   attestor-key [--out file.json]
   attest <id> --key file.json [--report file.json] [--secret-file file] [--from-ledger n] [--exclude G...]
   list [--limit n]
+  archive <directory> [--limit n]
   demo [--out directory]
 
 follow-up makes the report for held money from a list of "address,amount" lines.
+archive saves evidence files for the newest payouts (default 200) while RPC still has their events.
 attest pays its fee from the secret key in LOOKTHROUGH_SECRET or --secret-file.`;
 
 const { values, positionals } = parseArgs({
@@ -235,6 +238,22 @@ async function listCommand(): Promise<void> {
   }
 }
 
+async function archiveCommand(): Promise<void> {
+  const directory = positionals[1];
+  if (!directory) throw new Error("Give the directory, for example: lookthrough archive deployments/evidence");
+  const client = new DistributorClient(testnet);
+  const { failed } = await archive({
+    directory: local(directory),
+    limit: integer(values.limit, "--limit") ?? 200,
+    count: () => client.count(),
+    get: (id) => client.get(id),
+    compute: (distribution) => recompute({ config: testnet, distribution }),
+    isHistoryProblem,
+    log: (line) => console.log(line),
+  });
+  if (failed > 0) process.exitCode = 1;
+}
+
 async function demoCommand(): Promise<void> {
   const out = values.out ?? ".lookthrough/demo";
   const started = Date.now();
@@ -272,6 +291,7 @@ const commands: Record<string, () => void | Promise<void>> = {
   "attestor-key": attestorKeyCommand,
   attest: attestCommand,
   list: listCommand,
+  archive: archiveCommand,
   demo: demoCommand,
   "follow-up": followUpCommand,
 };

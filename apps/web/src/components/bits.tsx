@@ -4,8 +4,19 @@ import { shorten } from "../lib/text";
 export const explorer = (kind: "tx" | "contract" | "account", id: string) =>
   `https://stellar.expert/explorer/testnet/${kind}/${id}`;
 
-export function Address({ value, keep = 4 }: { value: string; keep?: number }) {
+/** `copied` stays true for a moment, to say so on the button. */
+export function useCopy() {
   const [copied, setCopied] = useState(false);
+  const copy = (text: string) =>
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  return { copied, copy };
+}
+
+export function Address({ value, keep = 4 }: { value: string; keep?: number }) {
+  const { copied, copy } = useCopy();
   // the example on the overview page has names, not addresses
   if (value.length < 56) return null;
   return (
@@ -15,12 +26,7 @@ export function Address({ value, keep = 4 }: { value: string; keep?: number }) {
         type="button"
         className="copy"
         aria-label={`Copy ${value}`}
-        onClick={() => {
-          void navigator.clipboard.writeText(value).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          });
-        }}
+        onClick={() => copy(value)}
       >
         {copied ? "Copied" : "Copy"}
       </button>

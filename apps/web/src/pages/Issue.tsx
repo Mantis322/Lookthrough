@@ -266,7 +266,7 @@ function Progress({ id }: { id: bigint }) {
         <>
           <SourceNote source={computed.data.source} />
           <Pane snapshot={computed.data.snapshot} amounts={amountsOf(computed.data)} currency={money} names={knownNames()} />
-          {published && <Downloads id={id} computed={computed.data} />}
+          {published && <Downloads id={id} computed={computed.data} currency={money} />}
         </>
       )}
 

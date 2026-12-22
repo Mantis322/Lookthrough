@@ -66,9 +66,10 @@ export default function How() {
             </p>
           </li>
           <li>
-            <h3>Take back what is left</h3>
+            <h3>Tell the owners, then take back what is left</h3>
             <p>
-              Owners collect after the review time. After the claim deadline you can reclaim whatever nobody collected.
+              Copy the link for owners from the payout page and send it to them. They collect after the review time. After the claim deadline you can reclaim
+              whatever nobody collected.
             </p>
           </li>
         </ol>

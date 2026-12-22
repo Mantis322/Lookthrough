@@ -22,6 +22,26 @@ async function archived(d: Distribution): Promise<Evidence | undefined> {
   return evidence.asset === d.asset && evidence.recordLedger === d.recordLedger ? evidence : undefined;
 }
 
+// written by .github/workflows/evidence.yml
+const BRANCH = "https://raw.githubusercontent.com/Mantis322/Lookthrough/evidence";
+const MAX_BYTES = 5_000_000;
+
+/** Not trusted: used only if it reproduces every value the contract holds. Any failure means there is no archive. */
+async function fromBranch(d: Distribution): Promise<Recomputed | undefined> {
+  if (!d.snapshot) return undefined;
+  try {
+    const response = await fetch(`${BRANCH}/${d.id}.json`, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) return undefined;
+    const file = await response.blob();
+    if (file.size > MAX_BYTES) return undefined;
+    // recompute refuses a file for another asset or record ledger
+    const computed = await recompute({ config: testnet, distribution: d, evidence: deserializeEvidence(await file.text()) });
+    return compareSnapshot(d.snapshot, computed).every((r) => r.matches) ? computed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Live ledger first; the committed evidence when RPC can no longer reproduce the history. */
 async function run(d: Distribution): Promise<Recomputed> {
   try {
@@ -29,8 +49,10 @@ async function run(d: Distribution): Promise<Recomputed> {
   } catch (error) {
     // forgotten events show up as a gap, a failed replay or a failed reconciliation, so any of them
     const evidence = await archived(d);
-    if (!evidence) throw error;
-    return recompute({ config: testnet, distribution: d, evidence });
+    if (evidence) return recompute({ config: testnet, distribution: d, evidence });
+    const found = await fromBranch(d);
+    if (!found) throw error;
+    return found;
   }
 }
 

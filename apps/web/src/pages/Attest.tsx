@@ -5,6 +5,7 @@ import { Action, ErrorNotice } from "../components/Action";
 import { Address, Loading, Notice } from "../components/bits";
 import { FromTheIssuer, ReportFile, type Opened } from "../components/ReportFile";
 import { FileInput } from "../components/FileInput";
+import { FundedBy } from "../components/FundedBy";
 import { Pane } from "../components/Pane";
 import { Comparisons, SourceNote } from "../components/Verify";
 import { client, currency, testnet } from "../lib/chain";
@@ -128,6 +129,9 @@ export default function Attest({ initial }: { initial: string }) {
         {state.error !== undefined && <ErrorNotice error={state.error} title="Recomputing did not finish" />}
         {checked?.d.parent && (
           <>
+            <p>
+              Paid by the fund? <FundedBy d={checked.d} />
+            </p>
             <FromTheIssuer />
             <p>
               Your signature confirms this exact list. It is not recomputed from the ledger, so check with the issuer that these are the right people
@@ -155,6 +159,9 @@ export default function Attest({ initial }: { initial: string }) {
           <>
             <SourceNote source={checked.computed.source} />
             <Pane snapshot={checked.computed.snapshot} amounts={amountsOf(checked.computed)} currency={checked.money} names={knownNames()} />
+            <p>
+              Paid by the fund? <FundedBy d={checked.d} />
+            </p>
             {rows ? <Comparisons rows={rows} /> : <Notice tone="info" title="The issuer has not published a snapshot yet">
               <p>There is nothing to sign.</p>
             </Notice>}

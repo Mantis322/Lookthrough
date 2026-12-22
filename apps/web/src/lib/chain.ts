@@ -5,12 +5,14 @@ import {
   RpcChainReader,
   RpcEventSource,
   simulateRead,
+  SimulationError,
   testnet,
   withRetry,
   type Signer,
 } from "@lookthrough/core";
 import { Asset, rpc } from "@stellar/stellar-sdk";
 import type { Currency } from "./amount";
+import { issuerOf } from "./fundIssuer";
 
 export { testnet };
 
@@ -37,6 +39,25 @@ export function currency(token: string): Promise<Currency> {
     }));
     found.catch(() => currencies.delete(token));
     currencies.set(token, found);
+  }
+  return found;
+}
+
+const funders = new Map<string, Promise<string | undefined>>();
+/** The account that issued the fund token; undefined when the token does not provably say. Rejects if it could not be asked. */
+export function fundIssuer(asset: string): Promise<string | undefined> {
+  let found = funders.get(asset);
+  if (!found) {
+    found = read(asset, "name").then(
+      (name) => issuerOf(asset, name),
+      (error: unknown) => {
+        // the contract answered, it just has no name to give
+        if (error instanceof SimulationError) return undefined;
+        throw error;
+      },
+    );
+    found.catch(() => funders.delete(asset));
+    funders.set(asset, found);
   }
   return found;
 }

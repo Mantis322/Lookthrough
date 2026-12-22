@@ -20,7 +20,11 @@ function route({ segments, query }: Location): [title: string, page: ReactNode] 
     if (id !== undefined && segments.length === 2) return [`Payout ${id}`, <Distribution key={String(id)} id={id} />];
   } else if (segments.length === 1) {
     if (first === "distributions") return ["Payouts", <Distributions />];
-    if (first === "collect") return ["Collect", <Collect initial={query.get("address") ?? ""} />];
+    if (first === "collect") {
+      const payout = parseId(query.get("payout"));
+      // the key drops one form's results when the other is asked for
+      return ["Collect", <Collect key={String(payout)} payout={payout} initial={query.get("address") ?? ""} />];
+    }
     if (first === "issue") return ["Issue a payout", <Issue id={parseId(query.get("id"))} asset={query.get("asset") ?? ""} payout={query.get("payout") ?? ""} />];
     if (first === "attest") return ["Attest", <Attest initial={query.get("id") ?? ""} />];
     if (first === "sandbox") return ["Sandbox", <Sandbox />];

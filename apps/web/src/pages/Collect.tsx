@@ -10,6 +10,7 @@ import { featured } from "../lib/featured";
 import { check, followUpLists, report, type PayoutList } from "../lib/distribution";
 import { statusLabel, type StatusName } from "../lib/status";
 import { shorten } from "../lib/text";
+import { useAsync } from "../lib/useAsync";
 import { useWallet } from "../wallet";
 
 /** shortcut: the newest 50 payouts, one replay each; needs an index service once there are more */
@@ -35,7 +36,31 @@ interface Scan {
   done: boolean;
 }
 
-async function scan(holder: string, update: (s: Scan) => void, cancelled: () => boolean) {
+type Candidate = Distribution & { status: StatusName };
+
+const published = ["AwaitingAttestation", "InReview", "Open"];
+
+/** Every recent payout someone could still collect from. */
+async function recent(): Promise<Candidate[]> {
+  const { items } = await client().list({ limit: LIMIT });
+  return (
+    items
+      .filter((d) => d.snapshot && published.includes(d.status))
+      // money left first; within each group the newest first
+      .sort((a, b) => Number(a.paid === a.total) - Number(b.paid === b.total) || Number(b.id - a.id))
+  );
+}
+
+async function fetchOne(id: bigint): Promise<Candidate> {
+  const contract = client();
+  const [d, status] = await Promise.all([contract.get(id), contract.status(id)]);
+  return { ...d, status };
+}
+
+/** The one payout a link names, even past its deadline: its owner should learn that. */
+const only = (id: bigint) => async () => [await fetchOne(id)].filter((d) => d.snapshot && !d.cancelled);
+
+async function scan(holder: string, source: () => Promise<Candidate[]>, update: (s: Scan) => void, cancelled: () => boolean) {
   const state: Scan = { checked: 0, total: 0, items: [], failed: [], followUps: [], done: false };
   const newest = (a: bigint, b: bigint) => Number(b - a);
   // answers arrive in any order, rows must not
@@ -48,14 +73,10 @@ async function scan(holder: string, update: (s: Scan) => void, cancelled: () => 
       followUps: [...state.followUps].sort(newest),
     });
   try {
-    const { items } = await client().list({ limit: LIMIT });
-    const candidates = items
-      .filter((d) => d.snapshot && ["AwaitingAttestation", "InReview", "Open"].includes(d.status))
-      // money left first; within each group the newest first
-      .sort((a, b) => Number(a.paid === a.total) - Number(b.paid === b.total) || Number(b.id - a.id));
+    const candidates = await source();
     state.total = candidates.length;
     emit();
-    const inspect = async (d: (typeof candidates)[number]) => {
+    const inspect = async (d: Candidate) => {
       try {
         // a follow-up list cannot be recomputed: it exists only in its report file, which openReport already checked
         const computed = d.parent ? undefined : await report(d);
@@ -87,13 +108,22 @@ async function scan(holder: string, update: (s: Scan) => void, cancelled: () => 
   emit();
 }
 
-export default function Collect({ initial }: { initial: string }) {
+const allPayouts = <a href="#/collect">Check all payouts instead</a>;
+
+export default function Collect({ initial, payout }: { initial: string; payout?: bigint }) {
   const { signer, open } = useWallet();
   const [text, setText] = useState(initial);
   const [holder, setHolder] = useState("");
   const [inputError, setInputError] = useState("");
   const [result, setResult] = useState<Scan>();
   const [run, setRun] = useState(0);
+  const named = useAsync(async () => {
+    if (payout === undefined) return undefined;
+    const d = await fetchOne(payout);
+    return { d, money: await currency(d.payout) };
+  }, `named ${payout}`);
+  // nothing to look up in a payout without a list
+  const closed = named.data && (named.data.d.cancelled ? "was cancelled" : !named.data.d.snapshot ? "has no published list" : undefined);
 
   function look(address: string) {
     try {
@@ -118,7 +148,7 @@ export default function Collect({ initial }: { initial: string }) {
     if (!holder) return;
     let stale = false;
     setResult(undefined);
-    void scan(holder, setResult, () => stale);
+    void scan(holder, payout === undefined ? recent : only(payout), setResult, () => stale);
     return () => {
       stale = true;
     };
@@ -129,10 +159,38 @@ export default function Collect({ initial }: { initial: string }) {
   const forgotten = result?.failed.filter((f) => f.error instanceof HistoryGapError).map((f) => String(f.id)) ?? [];
   const partial = Boolean(result?.failed.length || result?.followUps.length);
 
+  if (payout !== undefined && (closed || named.error !== undefined)) {
+    return (
+      <>
+        <h1>Collect what is yours</h1>
+        {closed ? (
+          <p>
+            Payout {String(payout)} {closed}.
+          </p>
+        ) : (
+          <ErrorNotice error={named.error} title="This payout could not be read" retry={named.reload} />
+        )}
+        <p>{allPayouts}</p>
+      </>
+    );
+  }
+
   return (
     <>
       <h1>Collect what is yours</h1>
-      <p>Money you own through a pool or a vault shows up here, next to what you hold directly.</p>
+      {payout === undefined ? (
+        <p>Money you own through a pool or a vault shows up here, next to what you hold directly.</p>
+      ) : named.data ? (
+        <>
+          <p>
+            You are looking at payout {String(payout)}: {formatMoney(named.data.d.total, named.data.money)} from <Address value={named.data.d.issuer} />.
+            {!signer && " Connect your wallet to see whether it owes you something."}
+          </p>
+          <p>{allPayouts}</p>
+        </>
+      ) : (
+        <Loading>Reading the contract</Loading>
+      )}
       {!signer && (
         <div className="actions">
           <button type="button" className="button" onClick={open}>
@@ -167,7 +225,7 @@ export default function Collect({ initial }: { initial: string }) {
           <button type="submit" className="button-quiet">
             Look up
           </button>
-          {!signer && example && (
+          {!signer && example && (payout === undefined || payout === featured!.id) && (
             <button
               type="button"
               className="button-quiet"
@@ -184,10 +242,17 @@ export default function Collect({ initial }: { initial: string }) {
 
       <section aria-live="polite">
         {holder && !result?.done && (
-          <Loading>{result?.total ? `Checked ${result.checked} of ${result.total} payouts` : "Reading the payouts"}</Loading>
+          <Loading>
+            {payout !== undefined ? `Checking payout ${payout}` : result?.total ? `Checked ${result.checked} of ${result.total} payouts` : "Reading the payouts"}
+          </Loading>
         )}
         {result?.error !== undefined && <ErrorNotice error={result.error} title="The payouts could not be read" retry={() => setRun((n) => n + 1)} />}
-        {result?.done && result.error === undefined && result.items.length === 0 && (
+        {result?.done && result.error === undefined && result.items.length === 0 && payout !== undefined && !partial && (
+          <Notice tone="info" title={`Payout ${payout} does not list ${shorten(holder)}`}>
+            <p>{allPayouts}</p>
+          </Notice>
+        )}
+        {result?.done && result.error === undefined && result.items.length === 0 && payout === undefined && (
           <Notice tone="info" title={`Nothing ${partial ? "found " : ""}to collect for ${shorten(holder)}`}>
             <p>
               {partial ? "None of the payouts that could be checked lists" : "No published payout lists"} this address. <a href="#/distributions">See all payouts</a> or <a href="#/sandbox">run one</a>.
@@ -250,7 +315,9 @@ function Row({ item, holder }: { item: Item; holder: string }) {
       {item.collected ? (
         <Notice tone="ok" title="Already collected" />
       ) : status !== "Open" ? (
-        <p>Not collectable yet: {statusLabel[status].toLowerCase()}.</p>
+        <p>
+          Not collectable{status === "Expired" || status === "Reclaimed" ? "" : " yet"}: {statusLabel[status].toLowerCase()}.
+        </p>
       ) : signer?.address !== holder ? (
         <p>
           Connect as <Address value={holder} /> to collect.

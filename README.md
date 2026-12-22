@@ -69,7 +69,8 @@ There is no sign-up. You connect a Stellar wallet set to testnet, or let the sit
 2. Name your fund token, the token you pay in, the total, and the moment owners are counted. You do not upload a list of people.
 3. Fund the payout. The money moves into the contract. You can cancel until the record ledger closes.
 4. Check the owners the site found behind each pool and vault, then publish the list. If you named an attestor, they sign it next.
-5. After the claim deadline, reclaim whatever nobody collected.
+5. Send owners the link from the payout page, and download the list as a CSV file for your records.
+6. After the claim deadline, reclaim whatever nobody collected.
 
 **If you own fund shares**
 
@@ -77,7 +78,8 @@ There is no sign-up. You connect a Stellar wallet set to testnet, or let the sit
 2. Open **Collect** and connect your wallet, or paste an address to look only. It lists the recent payouts that owe you something.
 3. Collect with one signature. Your shares stay where they are. Do it before the claim deadline, or the fund can take the money back.
 
-The site does not check who runs a fund. Anyone can pay a fund's owners, with their own money, so look at the issuer's address on the payout page.
+Anyone can pay a fund's owners, with their own money. So every payout page says whether the account that paid in also issued the fund token. That
+identifies the account, not the company behind it.
 
 ## Contracts on testnet
 
@@ -112,6 +114,9 @@ npm run verify -- 1
 
 Testnet servers forget events after about 7 days. From then on the command uses the [evidence file](deployments/evidence) saved in this repository and
 says so. That file still shows that the list follows from the events, but it can no longer be compared with live balances.
+
+A [scheduled job](.github/workflows/evidence.yml) saves the evidence of new payouts to the `evidence` branch every six hours, so owners can still collect
+in the site after the events are gone. The site uses such a file only if it reproduces exactly what the contract holds.
 
 ## How it works
 
