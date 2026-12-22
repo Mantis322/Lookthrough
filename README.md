@@ -168,5 +168,19 @@ equivalent on Stellar and did not find one.
   Blend's "on ice" status, which allows deposits but no borrowing.
 - Tax withholding, identity checks, price feeds and custody are not included.
 
-Build, test and deploy commands are in [AGENTS.md](AGENTS.md). Everything here was written during the hackathon with AI assistance (Claude).
+## Development
+
+The contracts need stable Rust with the `wasm32v1-none` target, and Stellar CLI 30 to deploy. No environment variables are needed, except
+`LOOKTHROUGH_SECRET` for `lookthrough attest`: the secret key of the testnet account that pays its fee.
+
+```
+npm run typecheck
+npm test
+npm run build
+cargo test --workspace
+```
+
+`npm run deploy` puts a new distributor on testnet. How the pieces fit together is in [docs/architecture.md](docs/architecture.md).
+
+Everything here was written during the hackathon with AI assistance (Claude).
 Licensed under [Apache-2.0](LICENSE).

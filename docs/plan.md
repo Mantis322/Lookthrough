@@ -48,4 +48,4 @@ Check: `npm run demo` passes on testnet with 500 / 300 / 200.
 All routes. Design direction supplied by the lead before the task starts. Checked in the browser at 375, 768 and 1280 px, light and dark.
 
 ### 6. Release
-Testnet deployment recorded in `deployments/testnet.json`, featured distribution with committed evidence, README, AGENTS.md, CI, LICENSE.
+Testnet deployment recorded in `deployments/testnet.json`, featured distribution with committed evidence, README, CI, LICENSE.
