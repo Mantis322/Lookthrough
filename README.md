@@ -57,6 +57,26 @@ npm run build -w @lookthrough/core
 npm run dev
 ```
 
+## How to use it
+
+There is no sign-up. You connect a Stellar wallet set to testnet, or let the site make a throwaway test account.
+
+**If you run a fund**
+
+1. Connect the wallet you pay from and open **Issue**.
+2. Name your fund token, the token you pay in, the total, and the moment owners are counted. You do not upload a list of people.
+3. Fund the payout. The money moves into the contract. You can cancel until the record ledger closes.
+4. Check the owners the site found behind each pool and vault, then publish the list. If you named an attestor, they sign it next.
+5. After the claim deadline, reclaim whatever nobody collected.
+
+**If you own fund shares**
+
+1. Keep your shares in your wallet, or lend them through a Blend pool or a vault Lookthrough can read. You do not register and you do not pay in.
+2. Open **Collect** and connect your wallet, or paste an address to look only. It lists the recent payouts that owe you something.
+3. Collect with one signature. Your shares stay where they are. Do it before the claim deadline, or the fund can take the money back.
+
+The site does not check who runs a fund. Anyone can pay a fund's owners, with their own money, so look at the issuer's address on the payout page.
+
 ## Contracts on testnet
 
 | Contract | Address | Whose |

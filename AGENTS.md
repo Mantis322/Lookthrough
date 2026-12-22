@@ -31,7 +31,7 @@ npm run build -w @lookthrough/core
 npm run dev
 ```
 
-`npm run build` writes static files to `apps/web/dist`; any static host works.
+`npm run build` writes static files to `apps/web/dist`; any static host works. `vercel.json` holds the settings for Vercel.
 
 ## Checks
 

@@ -36,6 +36,69 @@ export default function How() {
         </p>
       </section>
 
+      <section aria-labelledby="run-fund">
+        <h2 id="run-fund">If you run a fund</h2>
+        <ol className="steps">
+          <li>
+            <h3>Connect the wallet you pay from</h3>
+            <p>
+              Use Connect at the top right. There is no sign-up. The account that funds a payout is the only one that can publish or cancel it.
+            </p>
+          </li>
+          <li>
+            <h3>Fill in the payout</h3>
+            <p>
+              On the <a href="#/issue">Issue page</a>, name your fund token, the token you pay in, the total and the moment owners are counted. You do not upload a list of
+              people.
+            </p>
+          </li>
+          <li>
+            <h3>Fund it</h3>
+            <p>
+              The money moves into the contract. You can cancel and take it back until the record ledger closes.
+            </p>
+          </li>
+          <li>
+            <h3>Check the owners and publish</h3>
+            <p>
+              After the record ledger, the page shows who is behind each pool and vault. Publish the list when it looks right. If you named an attestor, they
+              sign it next.
+            </p>
+          </li>
+          <li>
+            <h3>Take back what is left</h3>
+            <p>
+              Owners collect after the review time. After the claim deadline you can reclaim whatever nobody collected.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="own-shares">
+        <h2 id="own-shares">If you own fund shares</h2>
+        <ol className="steps">
+          <li>
+            <h3>Keep or lend your shares</h3>
+            <p>
+              Hold them in your wallet, or put them into a Blend pool or a vault we can read. You do not register anywhere and you do not pay in.
+            </p>
+          </li>
+          <li>
+            <h3>Look up your address</h3>
+            <p>
+              On the <a href="#/collect">Collect page</a>, connect your wallet or paste an address. It lists the recent payouts that owe you something.
+            </p>
+          </li>
+          <li>
+            <h3>Collect</h3>
+            <p>
+              Sign once and the money arrives in your wallet. Your shares stay where they are. If you do nothing until the claim deadline, the fund can take the
+              money back.
+            </p>
+          </li>
+        </ol>
+      </section>
+
       <section>
         <h2>The mechanism</h2>
         <ol className="steps">

@@ -111,6 +111,9 @@ export function Home() {
             </li>
           ))}
         </ul>
+        <p>
+          <a href="#/how">Step by step for funds and owners</a>
+        </p>
       </section>
 
       <section aria-labelledby="check">
