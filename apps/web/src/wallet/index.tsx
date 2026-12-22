@@ -12,10 +12,10 @@ let loading: Promise<typeof import("@creit.tech/stellar-wallets-kit/sdk").Stella
 function kit() {
   return (loading ??= Promise.all([
     import("@creit.tech/stellar-wallets-kit/sdk"),
-    import("@creit.tech/stellar-wallets-kit/modules/utils"),
+    import("./modules"),
     import("@creit.tech/stellar-wallets-kit/types"),
-  ]).then(([{ StellarWalletsKit }, { defaultModules }, { Networks }]) => {
-    StellarWalletsKit.init({ modules: defaultModules(), network: Networks.TESTNET });
+  ]).then(([{ StellarWalletsKit }, { walletModules }, { Networks }]) => {
+    StellarWalletsKit.init({ modules: walletModules(), network: Networks.TESTNET });
     return StellarWalletsKit;
   }));
 }
